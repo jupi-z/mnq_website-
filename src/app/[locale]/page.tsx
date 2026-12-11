@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Home } from "@/components/home";
-import { content, isLocale, locales, localPath, SITE_URL } from "@/lib/site";
-import { WebsiteSchema } from "@/components/website-schema";
+import { HomePage } from "@/components/atlas-pages";
+import { copy } from "@/lib/atlas-content";
+import { isLocale, locales, localPath, SITE_URL } from "@/lib/site";
 import { notFound } from "next/navigation";
 
 export function generateStaticParams(){return locales.map(locale=>({locale}));}
@@ -11,17 +11,15 @@ export async function generateMetadata({params}:{params:Promise<{locale:string}>
   const {locale}=await params;
   if(!isLocale(locale)) return {};
   return {
-    title:locale==="fr"?"MonarQue Group | Groupe multisectoriel à Kolwezi":"MonarQue Group | Multisectoral group in Kolwezi",
-    description:locale==="fr"
-      ?"Groupe entrepreneurial multisectoriel établi à Kolwezi, en RDC. Activités numériques, commerciales et projets industriels en préparation; lancement envisagé en mars 2027."
-      :"A multisectoral entrepreneurial group based in Kolwezi, DR Congo. Digital, commercial and industrial initiatives are in preparation; launch planned for March 2027, subject to confirmation.",
-    openGraph:{type:"website",siteName:"MonarQue Group",title:locale==="fr"?"MonarQue Group | Groupe multisectoriel à Kolwezi":"MonarQue Group | Multisectoral group in Kolwezi",description:content[locale].home.lead,url:SITE_URL+localPath(locale),locale:locale==="fr"?"fr_CD":"en_US"},
-    twitter:{card:"summary",title:"MonarQue Group S.A.S.",description:content[locale].home.lead},
+    title:copy[locale].title,
+    description:copy[locale].description,
+    openGraph:{type:"website",siteName:"MonarQue Group",title:copy[locale].title,description:copy[locale].description,url:SITE_URL+localPath(locale),locale:locale==="fr"?"fr_CD":"en_US",images:[{url:"/images/hero-workspace.webp",width:1536,height:864,alt:locale==="fr"?"MonarQue Group — des idées qui prennent vie":"MonarQue Group — useful ideas that come to life"}]},
+    twitter:{card:"summary_large_image",title:copy[locale].title,description:copy[locale].description,images:["/images/hero-workspace.webp"]},
     alternates:{canonical:localPath(locale),languages:{fr:localPath("fr"),en:localPath("en"),"x-default":localPath("fr")}}
   };
 }
 export default async function LocalHome({params}:{params:Promise<{locale:string}>}){
   const {locale}=await params;
   if(!isLocale(locale)) notFound();
-  return <><WebsiteSchema/><Home locale={locale}/></>;
+  return <HomePage locale={locale}/>;
 }

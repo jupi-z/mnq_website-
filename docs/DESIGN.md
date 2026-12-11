@@ -1,22 +1,14 @@
-# Design system — Direction
+# Direction visuelle — Site 2027
 
-## Principes
-Institutionnel, sobre, géométrique, sans ombres décoratives ni empilement de cartes. Hiérarchie éditoriale forte, espaces blancs importants, composants accessibles, mouvement discret. La marque papillon et les logos officiels restent intacts.
+La source visuelle est le fichier Figma « MonarQue Group — Site de lancement 2027 » (`CTr2Aa6jWxzCiEvubwYxTt`). Les captures desktop et mobile exportées sont archivées sous `docs/figma-reference/renders/` pour permettre la comparaison hors ligne.
 
-## Palette de départ (tokens UI, pas remplacement de la charte du logo)
-- Encre : #111318
-- Papier : #FFFFFF
-- Arrière-plan secondaire : #F5F5F2
-- Orange signal : #F15A24
-- Rouge signal : #D82332
-- Vert secondaire : #2C8D55
-- Jaune secondaire : #F6B900
+## Système visuel
 
-## Composants
-Navigation principale, hero institutionnel, sections de secteurs, fiche d'activité avec statut éditorial, témoignage uniquement autorisé, espace contact, pied de page. Préférence motion réduite respectée.
+- Palette : encre/forêt `#132A24`, papier ivoire `#FAF9F6`, vert pâle `#E9EFE8`, sable `#EFEBE1`, gris texte `#68756E`.
+- Typographie : Manrope pour l’interface et les textes ; Instrument Serif en accent éditorial.
+- Composition : grandes marges, titres à forte échelle, alternance de fonds clairs et de sections vert pâle/sable, photos plein cadre dans les cartes et héros.
+- Marque : fichiers SVG transparents dans `public/brand/`; tracés inchangés.
+- Photos : images issues des ressources Figma, optimisées en WebP local dans `public/images/`.
+- Mouvement : transitions discrètes ; les préférences `prefers-reduced-motion` du système sont respectées.
 
-## Assets
-Trois images sources officielles remises par la direction : logo horizontal, logo complet, icône papillon. Avant déploiement intégrer des versions optimisées du contenu original aux chemins documentés dans `public/brand/README.md`. Aucun logo recréé ni altéré, aucun dessin génératif substitutif.
-
-## Contrastes et identité
-La palette graphique du logo n'est pas altérée. Pour les petits textes interactifs sur fond clair, l'accent d'interface est volontairement approfondi en `#bf301c` pour augmenter le contraste, tout en conservant le rouge et les autres couleurs du symbole officiel. Le bandeau supérieur du site reste blanc en mode sombre afin de présenter le logo officiel original sans remplacement chromatique.
+Le CSS responsive garde la composition du prototype tout en évitant le débordement à 320 px. Les liens, formulaires, navigation et contrôles disposent d’états de focus clavier.

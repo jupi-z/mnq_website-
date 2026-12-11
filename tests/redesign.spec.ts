@@ -1,0 +1,133 @@
+import { mkdirSync } from "node:fs";
+import { test, expect, type Page } from "@playwright/test";
+
+const routes = ["", "solutions", "solutions/zamurek", "solutions/monarque-connect", "solutions/happiguest", "groupe", "services", "partenariats", "contact", "mentions-legales", "confidentialite"];
+
+async function settleVisualAssets(page: Page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    const images = [...document.images];
+    images.forEach((image) => { image.loading = "eager"; });
+    await Promise.all(images.map((image) => image.decode().catch(() => undefined)));
+    const finiteAnimations = document.getAnimations().filter((animation) => {
+      const iterations = animation.effect?.getComputedTiming().iterations;
+      return iterations !== Infinity;
+    });
+    await Promise.all(finiteAnimations.map((animation) => animation.finished.catch(() => undefined)));
+  });
+}
+
+test("all public FR and EN pages render without horizontal overflow from 320px to desktop", async ({ page }) => {
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    for (const locale of ["fr", "en"]) {
+      for (const route of routes) {
+        const url = `/${locale}/${route}${route ? "/" : ""}`;
+        const response = await page.goto(url);
+        expect(response?.status(), url).toBe(200);
+        await expect(page.locator("main h1").first(), url).toBeVisible();
+        const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: innerWidth }));
+        expect(dimensions.width, `${url} at ${width}px`).toBeLessThanOrEqual(dimensions.viewport + 1);
+      }
+    }
+  }
+});
+
+test("mobile navigation opens, closes and language switch preserves route", async ({ page }) => {
+  const failedResponses: string[] = [];
+  page.on("response", (response) => {
+    if (response.status() >= 400) failedResponses.push(`${response.status()} ${response.url()}`);
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/fr/solutions/zamurek/");
+  await page.getByRole("button", { name: "Ouvrir le menu" }).click();
+  await expect(page.locator("#mobile-navigation")).toHaveClass(/is-open/);
+  await page.locator("#mobile-navigation").getByRole("link", { name: /services/i }).click();
+  await expect(page).toHaveURL(/\/fr\/services\/$/);
+  await page.locator(".footer-locales").getByRole("link", { name: "EN" }).click();
+  await expect(page).toHaveURL(/\/en\/services\/$/);
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  expect(failedResponses).toEqual([]);
+});
+
+test("local fonts and initiative photography are applied in the visible card stack", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/fr/");
+  await page.evaluate(() => document.fonts.ready);
+  const result = await page.evaluate(async () => {
+    const images = [...document.querySelectorAll<HTMLImageElement>(".initiative-card img")];
+    await Promise.all(images.map((image) => { image.loading = "eager"; return image.decode(); }));
+    return {
+      bodyFont: getComputedStyle(document.body).fontFamily,
+      displayFont: getComputedStyle(document.querySelector(".home-hero h1 em")!).fontFamily,
+      cards: images.map((image) => ({ width: image.naturalWidth, zIndex: getComputedStyle(image).zIndex }))
+    };
+  });
+  expect(result.bodyFont).toContain("Manrope");
+  expect(result.displayFont).toContain("Instrument Serif");
+  expect(result.cards).toHaveLength(3);
+  expect(result.cards.every((image) => image.width > 0 && image.zIndex === "0")).toBeTruthy();
+  const headerLogo = page.locator(".site-header .brand img");
+  await expect(headerLogo).toBeVisible();
+  expect(await headerLogo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+});
+
+test("contact form prepares a mail draft and states clearly that the site did not receive it", async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as Window & { __openedMail?: string }).open = (url?: string | URL) => {
+      (window as Window & { __openedMail?: string }).__openedMail = String(url ?? "");
+      window.sessionStorage.setItem("__openedMail", String(url ?? ""));
+      return null;
+    };
+  });
+  await page.goto("/fr/contact/");
+  await page.getByLabel(/Votre nom/).fill("Ameno Example");
+  await page.getByLabel(/Votre adresse e-mail/).fill("ameno@example.com");
+  await page.getByLabel(/Votre projet/).fill("Un échange de démonstration");
+  await page.getByRole("button", { name: "Envoyer ma demande" }).click();
+  await expect(page).toHaveURL(/\/fr\/contact\/recu\/$/);
+  await expect(page.getByText(/le site n’a pas reçu votre demande/i)).toBeVisible();
+  const mailto = await page.evaluate(() => window.sessionStorage.getItem("__openedMail"));
+  expect(mailto).toContain("mailto:contact@monarquegrp.com");
+  expect(mailto).toContain("Ameno%20Example");
+});
+
+test("public metadata, canonical routes, sitemap and robots agree", async ({ page, request }) => {
+  await page.goto("/fr/");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://monarquegrp.com/fr/");
+  await expect(page.locator('link[hreflang="en"]')).toHaveAttribute("href", "https://monarquegrp.com/en/");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  const robots = await request.get("/robots.txt");
+  expect(await robots.text()).toContain("Disallow: /");
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("https://monarquegrp.com/fr/solutions/zamurek/");
+  expect(sitemap).toContain("https://monarquegrp.com/en/solutions/happiguest/");
+  expect(sitemap).not.toContain("contact/recu");
+  const data = (await page.locator('script[type="application/ld+json"]').allTextContents()).flatMap((json) => JSON.parse(json));
+  expect(data.find((item) => item["@type"] === "Organization")).toMatchObject({
+    legalName: "MonarQue Group S.A.S.",
+    email: "contact@monarquegrp.com",
+    identifier: expect.arrayContaining([
+      expect.objectContaining({ propertyID: "RCCM", value: "CD/KWZ/RCCM/26-B-00523" }),
+      expect.objectContaining({ propertyID: "Identification nationale", value: "14-F4300-N00001Y" })
+    ])
+  });
+});
+
+test("make local reference captures for desktop, mobile and major routes", async ({ page }) => {
+  mkdirSync("test-results/visual", { recursive: true });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/fr/");
+  await settleVisualAssets(page);
+  await page.screenshot({ path: "test-results/visual/home-desktop.png", fullPage: true });
+  await page.goto("/fr/solutions/");
+  await settleVisualAssets(page);
+  await page.screenshot({ path: "test-results/visual/solutions-desktop.png", fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/fr/");
+  await settleVisualAssets(page);
+  await page.screenshot({ path: "test-results/visual/home-mobile.png", fullPage: true });
+  await page.goto("/fr/contact/");
+  await settleVisualAssets(page);
+  await page.screenshot({ path: "test-results/visual/contact-mobile.png", fullPage: true });
+});

@@ -1,6 +1,6 @@
-import { Home } from "@/components/home";
+import { HomePage } from "@/components/atlas-pages";
 import { SiteShell } from "@/components/site-shell";
-import { WebsiteSchema } from "@/components/website-schema";
+
 export default function Index() {
-  return <SiteShell locale="fr"><WebsiteSchema/><Home locale="fr"/></SiteShell>;
+  return <SiteShell locale="fr"><HomePage locale="fr"/></SiteShell>;
 }
