@@ -67,6 +67,28 @@ test("tablet layouts give cards and supporting content enough room", async ({ pa
   expect(footerContactSpan).toBe("1 / -1");
 });
 
+test("tablet home hero separates its text panel from the photograph", async ({ page }) => {
+  for (const width of [761, 768, 800, 900]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/fr/");
+    const geometry = await page.evaluate(() => {
+      const hero = document.querySelector(".home-hero")!;
+      const copy = document.querySelector(".home-hero-copy")!.getBoundingClientRect();
+      const image = document.querySelector<HTMLImageElement>(".home-hero > .atlas-photo")!;
+      const imageRect = image.getBoundingClientRect();
+      return {
+        copyBottom: copy.bottom,
+        imageTop: imageRect.top,
+        imagePosition: getComputedStyle(image).position,
+        heroShade: getComputedStyle(hero.querySelector(".hero-shade")!).display
+      };
+    });
+    expect(geometry.imageTop, `hero image at ${width}px`).toBeGreaterThanOrEqual(geometry.copyBottom);
+    expect(geometry.imagePosition).toBe("relative");
+    expect(geometry.heroShade).toBe("none");
+  }
+});
+
 test("mobile navigation opens, closes and language switch preserves route", async ({ page }) => {
   const failedResponses: string[] = [];
   page.on("response", (response) => {
