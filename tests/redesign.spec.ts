@@ -89,6 +89,19 @@ test("tablet home hero separates its text panel from the photograph", async ({ p
   }
 });
 
+test("mid-size desktop hero keeps clear space between its action and tagline", async ({ page }) => {
+  for (const width of [901, 1024, 1100, 1101, 1124, 1200, 1280, 1301, 1320, 1340, 1360, 1361]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/fr/");
+    const gap = await page.evaluate(() => {
+      const action = document.querySelector(".home-hero-copy .action-link")!.getBoundingClientRect();
+      const note = document.querySelector(".hero-note")!.getBoundingClientRect();
+      return note.top - action.bottom;
+    });
+    expect(gap, `hero action/tagline spacing at ${width}px`).toBeGreaterThanOrEqual(24);
+  }
+});
+
 test("mobile navigation opens, closes and language switch preserves route", async ({ page }) => {
   const failedResponses: string[] = [];
   page.on("response", (response) => {
