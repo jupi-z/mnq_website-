@@ -114,6 +114,44 @@ test("public metadata, canonical routes, sitemap and robots agree", async ({ pag
   });
 });
 
+test("solutions desktop spacing and supporting card match the Figma frame", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/fr/solutions/");
+  const geometry = await page.evaluate(() => {
+    const rect = (selector: string) => {
+      const element = document.querySelector(selector);
+      if (!element) throw new Error(`Missing ${selector}`);
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x, y, width, height };
+    };
+    return {
+      header: rect(".header-inner"),
+      eyebrow: rect(".solutions-top .eyebrow"),
+      title: rect(".solutions-top h1"),
+      intro: rect(".solutions-top .page-intro"),
+      cards: rect(".solutions-top .initiative-grid"),
+      card: rect(".solutions-top .initiative-card"),
+      support: rect(".solutions-support"),
+      supportImage: rect(".solutions-support .support-grid > img"),
+      supportCopy: rect(".solutions-support .support-grid > div"),
+      actionColor: getComputedStyle(document.querySelector(".solutions-support .action-link")!).backgroundColor
+    };
+  });
+  expect(geometry.header.height).toBe(104);
+  expect(geometry.eyebrow.y).toBeCloseTo(168, 0);
+  expect(geometry.title.y).toBeCloseTo(217, 0);
+  expect(geometry.intro.y).toBeCloseTo(393, 0);
+  expect(geometry.cards.y).toBeCloseTo(454, 0);
+  expect(geometry.card.height).toBeCloseTo(500, 0);
+  expect(geometry.support.y).toBeCloseTo(1018, 0);
+  expect(geometry.supportImage.x).toBe(80);
+  expect(geometry.supportImage.y).toBeCloseTo(1098, 0);
+  expect(geometry.supportImage.width).toBeCloseTo(624, 0);
+  expect(geometry.supportImage.height).toBeCloseTo(440, 0);
+  expect(geometry.supportCopy.x).toBe(768);
+  expect(geometry.actionColor).toBe("rgb(19, 42, 36)");
+});
+
 test("make local reference captures for desktop, mobile and major routes", async ({ page }) => {
   mkdirSync("test-results/visual", { recursive: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
