@@ -17,8 +17,9 @@ async function settleVisualAssets(page: Page) {
   });
 }
 
-test("all public FR and EN pages render without horizontal overflow from 320px to desktop", async ({ page }) => {
-  for (const width of [320, 390, 768, 1280]) {
+test("all public FR and EN pages fit across narrow, breakpoint and wide viewports", async ({ page }) => {
+  test.setTimeout(180_000);
+  for (const width of [280, 300, 320, 340, 360, 375, 390, 414, 430, 540, 600, 700, 760, 761, 768, 800, 820, 821, 900, 901, 960, 1024, 1100, 1101, 1124, 1200, 1280, 1366, 1440, 1600, 1920, 2560]) {
     await page.setViewportSize({ width, height: 850 });
     for (const locale of ["fr", "en"]) {
       for (const route of routes) {
@@ -31,6 +32,39 @@ test("all public FR and EN pages render without horizontal overflow from 320px t
       }
     }
   }
+});
+
+test("tablet layouts give cards and supporting content enough room", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto("/fr/solutions/");
+  const solutionLayout = await page.evaluate(() => {
+    const cards = document.querySelector(".initiative-grid")!;
+    const photo = document.querySelector(".solutions-support .support-grid > img")!;
+    const copy = document.querySelector(".solutions-support .support-grid > div")!;
+    const cardRect = cards.getBoundingClientRect();
+    const photoRect = photo.getBoundingClientRect();
+    const copyRect = copy.getBoundingClientRect();
+    return {
+      columns: getComputedStyle(cards).gridTemplateColumns.split(" ").length,
+      lastCardWidth: document.querySelector<HTMLElement>(".initiative-grid > .initiative-card:last-child")!.getBoundingClientRect().width,
+      cardWidth: document.querySelector<HTMLElement>(".initiative-grid > .initiative-card")!.getBoundingClientRect().width,
+      cardGridWidth: cardRect.width,
+      photoRatio: photoRect.width / photoRect.height,
+      copyStartsAfterPhoto: copyRect.top >= photoRect.bottom
+    };
+  });
+  expect(solutionLayout.columns).toBe(2);
+  expect(solutionLayout.lastCardWidth).toBeCloseTo(solutionLayout.cardWidth, 0);
+  expect(solutionLayout.cardGridWidth).toBeGreaterThan(solutionLayout.lastCardWidth * 1.9);
+  expect(solutionLayout.photoRatio).toBeGreaterThan(1.45);
+  expect(solutionLayout.copyStartsAfterPhoto).toBeTruthy();
+
+  await page.goto("/fr/contact/");
+  const contactColumns = await page.locator(".contact-layout").evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
+  expect(contactColumns).toBe(1);
+
+  const footerContactSpan = await page.locator(".footer-contact").evaluate((element) => getComputedStyle(element).gridColumn);
+  expect(footerContactSpan).toBe("1 / -1");
 });
 
 test("mobile navigation opens, closes and language switch preserves route", async ({ page }) => {
