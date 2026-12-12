@@ -23,6 +23,8 @@ export default defineConfig({
       : "python3 -m http.server 4173 --directory out",
     url: "http://127.0.0.1:4173/fr/",
     reuseExistingServer: !process.env.CI,
-    timeout: 30_000
+    timeout: 30_000,
+    stdout: "ignore",
+    stderr: "ignore"
   }
 });

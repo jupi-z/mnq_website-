@@ -1,5 +1,7 @@
 # Critères de publication — MonarQue Group
 
+> **État de la refonte Figma (11 décembre 2026) :** le site 2027 est en cours de reconstruction dans la branche `monarque/site-2027-rebuild`. Les cases cochées ci-dessous documentent l’ancienne version Atlas et ne constituent pas une preuve de build, de conformité ou de déploiement du nouveau site. Le candidat local reste `noindex` par défaut et n’a pas été basculé sur le domaine officiel depuis cette branche.
+
 ## Réalisé dans le dépôt
 - [x] Pages institutionnelles FR/EN et structure éditoriale.
 - [x] Assets principaux officiels (logo horizontal, papillon, favicon).

@@ -1,24 +1,28 @@
 "use client";
-import Link from "next/link";
-import {useEffect,useState} from "react";
-import {usePathname} from "next/navigation";
-import {content,localPath,isSlug,type Locale} from "@/lib/site";
 
-export function SiteHeader({locale}:{locale:Locale}){
- const t=content[locale];const pathname=usePathname();
- const normalized=pathname.endsWith("/")?pathname:pathname+"/";
- const other:Locale=locale==="fr"?"en":"fr";
- const parts=pathname.split("/").filter(Boolean);
- const otherHref=parts[1]==="initiative"&&parts[2]?"/"+other+"/initiative/"+parts[2]+"/":parts[1]&&isSlug(parts[1])?localPath(other,parts[1]):localPath(other);
- const [open,setOpen]=useState(false),[dark,setDark]=useState(false);
- useEffect(()=>{const enabled=window.localStorage.getItem("monarque-theme")==="dark";document.documentElement.dataset.theme=enabled?"dark":"light";setDark(enabled);},[]);
- useEffect(()=>{setOpen(false);},[pathname]);
- function toggleTheme(){const next=!dark;setDark(next);document.documentElement.dataset.theme=next?"dark":"light";window.localStorage.setItem("monarque-theme",next?"dark":"light");}
- return <header className="site-header"><div className="header-inner atlas-shell">
-  <Link className="brand" href={localPath(locale)} aria-label="MonarQue Group — accueil"><img className="brand-logo" alt="MonarQue Group S.A.S." src="/brand/logo-horizontal.webp" width={240} height={56}/></Link>
-  <nav className="desktop-nav" aria-label={locale==="fr"?"Navigation principale":"Main navigation"}>{t.nav.filter(item=>item.slug!=="contact").map(item=><Link key={item.slug} href={localPath(locale,item.slug)} aria-current={normalized===localPath(locale,item.slug)?"page":undefined}>{item.slug==="activites"?(locale==="fr"?"Domaines":"Fields"):item.label}</Link>)}</nav>
-  <div className="header-controls"><Link href={localPath(locale,"contact")} className="atlas-header-contact">{locale==="fr"?"Entrons en relation":"Let's connect"} <span aria-hidden="true">↗</span></Link><Link className="locale-switch" href={otherHref} lang={other} hrefLang={other} aria-label={other==="en"?"Read in English":"Lire en français"}>{other.toUpperCase()}</Link><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={dark?t.common.light:t.common.dark}>{dark?"☀":"◐"}</button><button className="mobile-toggle" type="button" onClick={()=>setOpen(!open)} aria-label={open?t.common.close:t.common.navigation} aria-controls="mobile-nav" aria-expanded={open}><span className="menu-line"/><span className="menu-line"/></button></div>
-  </div>
-  <nav id="mobile-nav" aria-label={locale==="fr"?"Navigation mobile":"Mobile navigation"} className={"mobile-nav"+(open?" is-open":"")}>{t.nav.map(item=><Link href={localPath(locale,item.slug)} key={item.slug} onClick={()=>setOpen(false)}>{item.slug==="activites"?(locale==="fr"?"Domaines":"Fields"):item.label}<span aria-hidden="true">↗</span></Link>)}</nav>
- </header>;
+import Link from "./static-link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { copy } from "@/lib/atlas-content";
+import { localPath, type Locale } from "@/lib/site";
+
+export function SiteHeader({locale}:{locale:Locale}) {
+  const [open,setOpen]=useState(false);const pathname=usePathname();const t=copy[locale];
+  const other=locale==="fr"?"en":"fr";
+  const suffix=pathname.replace(/^\/(fr|en)(?=\/|$)/,"").replace(/^\/+|\/+$/g,"");
+  const languageHref=localPath(other,suffix);
+  useEffect(()=>setOpen(false),[pathname]);
+  useEffect(()=>{document.body.classList.toggle("menu-open",open);return()=>document.body.classList.remove("menu-open")},[open]);
+  useEffect(()=>{if(!open)return;const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape"){setOpen(false);document.querySelector<HTMLButtonElement>(".menu-toggle")?.focus()}};document.addEventListener("keydown",onKeyDown);return()=>document.removeEventListener("keydown",onKeyDown)},[open]);
+  return <header className="site-header">
+    <div className="header-inner">
+      <Link className="brand" href={localPath(locale)} aria-label="MonarQue Group — accueil"><img src="/brand/logo-horizontal.svg" width="220" height="36" alt="MonarQue Group"/></Link>
+      <nav className="desktop-nav" aria-label={locale==="fr"?"Navigation principale":"Main navigation"}>{t.nav.map(item=><Link key={item.path} href={localPath(locale,item.path)} aria-current={pathname===localPath(locale,item.path)?"page":undefined}>{item.label}</Link>)}</nav>
+      <div className="header-actions"><Link href={localPath(locale,"contact")} className="header-contact"><span>{t.actions.talk}</span><span aria-hidden="true">↗</span></Link><button className={`menu-toggle${open?" is-open":""}`} type="button" aria-label={open?(locale==="fr"?"Fermer le menu":"Close menu"):(locale==="fr"?"Ouvrir le menu":"Open menu")} aria-controls="mobile-navigation" aria-expanded={open} onClick={()=>setOpen(!open)}><span/><span/><span/></button></div>
+    </div>
+    <div id="mobile-navigation" className={`mobile-navigation${open?" is-open":""}`} aria-hidden={!open}>
+      <nav aria-label={locale==="fr"?"Navigation mobile":"Mobile navigation"}>{t.nav.map((item,i)=><Link href={localPath(locale,item.path)} key={item.path} onClick={()=>setOpen(false)}><span className="menu-index">0{i+1}</span>{item.label}<span className="menu-arrow" aria-hidden="true">↗</span></Link>)}<Link className="mobile-contact" href={localPath(locale,"contact")} onClick={()=>setOpen(false)}><span className="menu-index">06</span>{t.actions.talk}<span className="menu-arrow" aria-hidden="true">↗</span></Link></nav>
+      <Link className="mobile-language" href={languageHref} lang={other} hrefLang={other}>{locale==="fr"?"English":"Français"} <span aria-hidden="true">↗</span></Link>
+    </div>
+  </header>;
 }

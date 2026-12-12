@@ -11,10 +11,10 @@ export const metadata:Metadata = {
   metadataBase:new URL(SITE_URL),
   applicationName:"MonarQue Group",
   robots:{index:SITE_READY,follow:SITE_READY},
-  icons:{icon:[{url:"/favicon.ico",type:"image/x-icon"},{url:"/brand/icone.webp",type:"image/webp"}]}
+  icons:{icon:[{url:"/brand/monarque-mark.svg",type:"image/svg+xml"}]}
 };
 export default async function LocaleLayout({children,params}:{children:React.ReactNode;params:Promise<{locale:string}>}) {
   const {locale}=await params;
   if(!isLocale(locale)) notFound();
-  return <html lang={locale}><body className={atlasManrope.variable+" "+atlasInstrument.variable}><SiteShell locale={locale}>{children}</SiteShell></body></html>;
+  return <html lang={locale} className={atlasManrope.variable+" "+atlasInstrument.variable}><body><SiteShell locale={locale}>{children}</SiteShell></body></html>;
 }
