@@ -2,6 +2,9 @@ import { SITE_URL, type Locale } from "@/lib/site";
 
 export function SiteStructuredData({ locale }: { locale: Locale }) {
   const base = SITE_URL + "/";
+  const description = locale === "fr"
+    ? "MonarQue Group S.A.S. est un groupe entrepreneurial établi à Kolwezi, en République démocratique du Congo. Ses initiatives numériques, commerciales et événementielles sont en préparation."
+    : "MonarQue Group S.A.S. is an entrepreneurial group based in Kolwezi, Democratic Republic of the Congo. Its digital, commerce and event initiatives are in preparation.";
   const website = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -9,7 +12,8 @@ export function SiteStructuredData({ locale }: { locale: Locale }) {
     name: "MonarQue Group",
     alternateName: "MonarQue Group S.A.S.",
     url: base + locale + "/",
-    inLanguage: locale === "fr" ? "fr-CD" : "en"
+    inLanguage: locale === "fr" ? "fr-CD" : "en",
+    publisher: { "@id": base + "#organization" }
   };
   const organization = {
     "@context": "https://schema.org",
@@ -18,6 +22,7 @@ export function SiteStructuredData({ locale }: { locale: Locale }) {
     name: "MonarQue Group",
     legalName: "MonarQue Group S.A.S.",
     url: base,
+    description,
     logo: SITE_URL + "/brand/monarque-mark.svg",
     email: "contact@monarquegrp.com",
     address: {

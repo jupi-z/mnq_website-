@@ -38,7 +38,14 @@ function ClosingCallout({locale}:{locale:Locale}) {
 
 function ReferenceCards({locale}:{locale:Locale}) {
   const labels=copy[locale].partnerships.referenceNames;
-  return <div className="reference-grid">{labels.map(item=><div className="reference-card" key={item.name}><strong>{item.name}</strong>{item.note&&<span>{item.note}</span>}</div>)}</div>;
+  const marks:Record<string,{src:string;className:string;alt:string}>={
+    "MYM ADVISOR":{src:"/brand/clients/mym-advisor.svg",className:"reference-card-mym",alt:locale==="fr"?"Logo de MYM Advisor":"MYM Advisor logo"},
+    "JT2J":{src:"/brand/clients/jt2j-company.png",className:"reference-card-jt2j",alt:locale==="fr"?"Logo de JT2J Company":"JT2J Company logo"},
+    "Les Délices de Lolita":{src:"/brand/clients/delices-lolita.svg",className:"reference-card-lolita",alt:locale==="fr"?"Logo des Délices de Lolita":"Les Délices de Lolita logo"},
+    "Maison Malkia":{src:"/brand/clients/maison-malkia.svg",className:"reference-card-malkia",alt:locale==="fr"?"Logo Maison Malkia":"Maison Malkia logo"},
+    "SEL":{src:"/brand/clients/sel.svg",className:"reference-card-sel",alt:locale==="fr"?"Logo de S.E.L. SASU":"S.E.L. SASU logo"}
+  };
+  return <div className="reference-grid">{labels.map(item=>{const mark=marks[item.name];return <div className={`reference-card${mark?` ${mark.className}`:" reference-card-pending"}`} key={item.name}>{mark?<img src={mark.src} alt={mark.alt} loading="lazy" decoding="async"/>:<span>{item.name}</span>}</div>;})}</div>;
 }
 
 export function HomePage({locale}:{locale:Locale}) {

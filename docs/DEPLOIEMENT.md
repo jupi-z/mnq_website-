@@ -10,11 +10,11 @@ npm run typecheck
 npm run build
 ```
 
-Le projet utilise `output: "export"`, sans besoin de processus Node côté production pour les pages. Les services futurs (formulaires, CRM, CMS) devront être déployés séparément et rester facultatifs pour la navigation.
+Le projet utilise `output: "export"` pour les pages. Le formulaire de contact utilise un relais Node séparé, limité à `127.0.0.1`, qui envoie les messages via SMTP Hostinger. Son déploiement et ses secrets sont documentés dans `services/contact-relay/README.md`; sans ces secrets, le formulaire affiche une erreur et propose l’adresse email directe, sans prétendre que le message est envoyé.
 
 ## Publication
 1. Faire approuver les contenus et incorporer les vrais logos.
-2. Vérifier la boîte contact@monarquegrp.com en réception.
+2. Vérifier la boîte contact@monarquegrp.com en réception et configurer le relais SMTP du formulaire.
 3. Vérifier le DNS, le VPS et le reverse proxy déjà configurés selon la direction, puis construire et publier un commit identifié sans interrompre les autres services.
 4. Vérifier chaque URL, la navigation mobile, les deux langues, le sitemap et les métadonnées.
 5. Sauvegarder dépôt et configuration DNS/TLS/hébergement distinctement.

@@ -26,7 +26,11 @@ export async function generateMetadata({params}:{params:Params}):Promise<Metadat
   else if(key==="confidentialite"){title=t.privacy.title;description=t.privacy.intro;}
   else return{};
   const robots=key==="contact/recu"?{index:false,follow:false}:{index:SITE_READY,follow:SITE_READY};
-  return {title:`${title} | MonarQue Group`,description,robots,openGraph:{type:"website",siteName:"MonarQue Group",title:`${title} | MonarQue Group`,description,url:SITE_URL+localPath(locale,key),locale:locale==="fr"?"fr_CD":"en_US",images:[{url:"/images/hero-workspace.webp",width:1536,height:864,alt:locale==="fr"?"MonarQue Group — site institutionnel":"MonarQue Group — corporate website"}]},twitter:{card:"summary_large_image",title:`${title} | MonarQue Group`,description,images:["/images/hero-workspace.webp"]},alternates:{canonical:localPath(locale,key),languages:{fr:localPath("fr",key),en:localPath("en",key),"x-default":localPath("fr",key)}}};
+  const initiative=key.startsWith("solutions/")?initiatives[locale].find(item=>key===`solutions/${item.slug}`):undefined;
+  const image=initiative?.heroImage ?? (key==="services"?"/images/digital-services.webp":key==="partenariats"||key==="groupe"?"/images/collaboration-tablet.webp":"/images/hero-workspace.webp");
+  const imageAlt=initiative?.heroAlt ?? (locale==="fr"?`MonarQue Group — ${title}`:`MonarQue Group — ${title}`);
+  const pageTitle=`${title} | MonarQue Group`;
+  return {title:pageTitle,description,robots,openGraph:{type:"website",siteName:"MonarQue Group",title:pageTitle,description,url:SITE_URL+localPath(locale,key),locale:locale==="fr"?"fr_CD":"en_CD",images:[{url:image,width:initiative?1440:1440,height:initiative?960:810,alt:imageAlt}]},twitter:{card:"summary_large_image",title:pageTitle,description,images:[image]},alternates:{canonical:localPath(locale,key),languages:{fr:localPath("fr",key),en:localPath("en",key),"x-default":localPath("fr",key)}}};
 }
 
 export default async function LocalPage({params}:{params:Params}) {

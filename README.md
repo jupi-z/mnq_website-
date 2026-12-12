@@ -8,9 +8,9 @@ Reconstruction bilingue du portail institutionnel selon le fichier Figma « Mona
 - Solutions et pages Zamurek, Monarque Connect et HappiGuest
 - Le Groupe, Services, Partenariats et Contact
 - Mentions légales et Confidentialité
-- Confirmation locale de préparation du courriel (`contact/recu`, exclue du sitemap)
+- Confirmation après acceptation de l’envoi du courriel (`contact/recu`, exclue du sitemap)
 
-Le site est présenté comme un portail institutionnel préopérationnel. Les pages ne prétendent pas que les activités commerciales ont commencé. Le formulaire ouvre un brouillon `mailto:` sur l’appareil du visiteur ; il n’envoie et ne stocke rien sur le serveur.
+Le site est présenté comme un portail institutionnel préopérationnel. Les pages ne prétendent pas que les activités commerciales ont commencé. Le formulaire transmet les demandes au relais SMTP isolé du site, qui les envoie à `contact@monarquegrp.com`. Voir `services/contact-relay/README.md` pour la configuration et le déploiement. L’envoi automatique reste inactif tant que les identifiants SMTP ne sont pas installés comme secrets sur le VPS.
 
 ## Développement et validation
 

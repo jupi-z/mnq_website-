@@ -141,13 +141,11 @@ test("local fonts and initiative photography are applied in the visible card sta
   expect(await headerLogo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 });
 
-test("contact form prepares a mail draft and states clearly that the site did not receive it", async ({ page }) => {
-  await page.addInitScript(() => {
-    (window as Window & { __openedMail?: string }).open = (url?: string | URL) => {
-      (window as Window & { __openedMail?: string }).__openedMail = String(url ?? "");
-      window.sessionStorage.setItem("__openedMail", String(url ?? ""));
-      return null;
-    };
+test("contact form submits to the relay and confirms only after a successful response", async ({ page }) => {
+  let submitted: Record<string, unknown> | undefined;
+  await page.route("**/api/contact", async (route) => {
+    submitted=route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({status:202,contentType:"application/json",body:JSON.stringify({ok:true})});
   });
   await page.goto("/fr/contact/");
   await page.getByLabel(/Votre nom/).fill("Ameno Example");
@@ -155,10 +153,8 @@ test("contact form prepares a mail draft and states clearly that the site did no
   await page.getByLabel(/Votre projet/).fill("Un échange de démonstration");
   await page.getByRole("button", { name: "Envoyer ma demande" }).click();
   await expect(page).toHaveURL(/\/fr\/contact\/recu\/$/);
-  await expect(page.getByText(/le site n’a pas reçu votre demande/i)).toBeVisible();
-  const mailto = await page.evaluate(() => window.sessionStorage.getItem("__openedMail"));
-  expect(mailto).toContain("mailto:contact@monarquegrp.com");
-  expect(mailto).toContain("Ameno%20Example");
+  await expect(page.getByText(/Votre demande a bien été transmise/i)).toBeVisible();
+  expect(submitted).toMatchObject({locale:"fr",name:"Ameno Example",email:"ameno@example.com",project:"Un échange de démonstration",website:""});
 });
 
 test("public metadata, canonical routes, sitemap and robots agree", async ({ page, request }) => {
