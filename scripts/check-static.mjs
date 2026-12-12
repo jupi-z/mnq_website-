@@ -37,7 +37,7 @@ for (const locale of ["fr","en"]) {
     assert.ok(html.includes(`<meta name="twitter:image" content="${ogImage}"/>`),"Twitter image differs from Open Graph in "+path);
     const slug=route;
     if(ready && intentionallyNoindex.has(slug)) {
-      assert.match(html,/<meta[^>]*name="robots"[^>]*content="noindex, follow/i,"Placeholder page must remain noindexed: "+path);
+      assert.match(html,/<meta[^>]*name="robots"[^>]*content="noindex, nofollow/i,"Placeholder page must remain noindexed: "+path);
     } else if(ready) {
       assert.doesNotMatch(html,/<meta[^>]*name="robots"[^>]*content="noindex/i,"Public launch accidentally noindexed: "+path);
     } else {
