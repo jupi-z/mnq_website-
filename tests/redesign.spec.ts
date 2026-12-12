@@ -158,12 +158,13 @@ test("contact form submits to the relay and confirms only after a successful res
 });
 
 test("public metadata, canonical routes, sitemap and robots agree", async ({ page, request }) => {
+  const publicRelease = process.env.NEXT_PUBLIC_SITE_READY === "true";
   await page.goto("/fr/");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://monarquegrp.com/fr/");
   await expect(page.locator('link[hreflang="en"]')).toHaveAttribute("href", "https://monarquegrp.com/en/");
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", publicRelease ? /^index/ : /noindex/);
   const robots = await request.get("/robots.txt");
-  expect(await robots.text()).toContain("Disallow: /");
+  expect(await robots.text()).toContain(publicRelease ? "Allow: /" : "Disallow: /");
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).toContain("https://monarquegrp.com/fr/solutions/zamurek/");
   expect(sitemap).toContain("https://monarquegrp.com/en/solutions/happiguest/");
