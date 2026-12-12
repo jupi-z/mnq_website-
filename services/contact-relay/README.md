@@ -20,9 +20,11 @@ SMTP_USER=contact@monarquegrp.com
 SMTP_PASSWORD_BASE64=BASE64_ENCODED_MAILBOX_PASSWORD
 ```
 
-On the authorized workstation, `pwsh -File scripts/configure-hostinger-smtp.ps1`
-prompts for the mailbox password with hidden input and writes the settings to
-the VPS over the existing `kit-service` SSH alias with root-only permissions.
+On the authorized Windows workstation, run the script with Windows PowerShell
+5.1 or newer (`powershell.exe`); it prompts for the mailbox password with hidden
+input and writes the settings to the VPS over the existing `kit-service` SSH
+alias with root-only permissions. Use an absolute script path when the shell is
+currently in another project directory.
 
 The SMTP password must only exist in this server-side environment file or a
 secret manager. Store its UTF-8 value as Base64 in `SMTP_PASSWORD_BASE64` to
