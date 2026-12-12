@@ -23,11 +23,11 @@ try {
         "SMTP_PASSWORD_BASE64=$encodedPassword"
     ) -join "`n"
 
-    $start = [Diagnostics.ProcessStartInfo]::new()
+    $remoteCommand = 'set -eu; umask 077; cat > /etc/monarque-contact-relay.env; chown root:root /etc/monarque-contact-relay.env; chmod 600 /etc/monarque-contact-relay.env; test $(stat -c %a /etc/monarque-contact-relay.env) = 600; test $(stat -c %U:%G /etc/monarque-contact-relay.env) = root:root; echo SMTP_SECRET_STORED'
+    $start = New-Object System.Diagnostics.ProcessStartInfo
     $start.FileName = $ssh
-    [void]$start.ArgumentList.Add('-T')
-    [void]$start.ArgumentList.Add('kit-service')
-    [void]$start.ArgumentList.Add('set -eu; umask 077; cat > /etc/monarque-contact-relay.env; chown root:root /etc/monarque-contact-relay.env; chmod 600 /etc/monarque-contact-relay.env; test "$(stat -c %a /etc/monarque-contact-relay.env)" = 600; test "$(stat -c %U:%G /etc/monarque-contact-relay.env)" = root:root; echo SMTP_SECRET_STORED')
+    # ProcessStartInfo.ArgumentList is unavailable in Windows PowerShell 5.1/.NET Framework.
+    $start.Arguments = '-T kit-service "' + $remoteCommand + '"'
     $start.UseShellExecute = $false
     $start.RedirectStandardInput = $true
     $start.RedirectStandardOutput = $true
